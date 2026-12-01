@@ -1,38 +1,33 @@
 import "example.txt" as example : Str
 import "input.txt" as input : Str
 
-## Apply one rotation such as "L68" or "R48" to the dial position.
-rotate : I64, Str -> I64
-rotate = |position, line| {
-	amount = I64.from_str(Str.drop_prefix(Str.drop_prefix(line, "L"), "R")) ?? 0
-	delta = if (Str.starts_with(line, "L")) -amount else amount
-
-	# mod_by (unlike rem_by) always returns a value in 0..99 for a divisor of 100
-	I64.mod_by(position + delta, 100)
+# Turn the dial by one rotation like "L68" or "R48", wrapping around 0..99
+turn = |dial, rotation| {
+	clicks = I64.from_str(rotation.drop_prefix("L").drop_prefix("R")) ?? 0
+	step = if (rotation.starts_with("L")) -clicks else clicks
+	(dial + step).mod_by(100)
 }
 
-## Count how many rotations leave the dial pointing at 0.
-solve : Str -> I64
-solve = |text| {
-	var $position = 50
-	var $count = 0
+# Count how many rotations leave the dial pointing at 0
+# (without this annotation the counter would default to a decimal and print "1158.0")
+count_zeros : Str -> U64
+count_zeros = |rotations| {
+	var $dial = 50
+	var $zeros = 0
 
-	for raw_line in Str.split_on(text, "\n") {
-		line = Str.trim(raw_line)
-		if line != "" {
-			$position = rotate($position, line)
-			if $position == 0 {
-				$count = $count + 1
-			}
+	for rotation in rotations.trim().split_on("\n") {
+		$dial = turn($dial, rotation)
+		if $dial == 0 {
+			$zeros = $zeros + 1
 		}
 	}
 
-	$count
+	$zeros
 }
 
-expect solve(example) == 3
+expect count_zeros(example) == 3
 
 main! = |_args| {
-	echo!("${solve(input).to_str()}\n")
+	echo!("${count_zeros(input).to_str()}\n")
 	Ok({})
 }
