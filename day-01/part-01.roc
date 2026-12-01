@@ -4,7 +4,10 @@ import "input.txt" as input : Str
 # Turn the dial by one rotation like "L68" or "R48", wrapping around 0..99
 turn : I64, Str -> I64
 turn = |dial, rotation| {
-	clicks = rotation.drop_prefix("L").drop_prefix("R") |> I64.from_str ?? 0
+	clicks = match rotation.drop_prefix("L").drop_prefix("R") |> I64.from_str {
+		Ok(number) => number
+		Err(_) => crash "Invalid rotation: ${rotation}"
+	}
 	step = if (rotation.starts_with("L")) -clicks else clicks
 	(dial + step).mod_by(100)
 }
