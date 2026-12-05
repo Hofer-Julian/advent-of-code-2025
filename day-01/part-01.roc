@@ -1,37 +1,38 @@
 import "example.txt" as example : Str
 import "input.txt" as input : Str
 
-# Turn the dial by one rotation like "L68" or "R48", wrapping around 0..99
-turn : I64, Str -> I64
-turn = |dial, rotation| {
-	clicks = match rotation.drop_prefix("L").drop_prefix("R") |> I64.from_str {
-		Ok(number) => number
-		Err(_) => crash "Invalid rotation: ${rotation}"
+# Parse a rotation like "L68" or "R48" into a signed number of clicks
+parse_step : Str -> Try(I64, [InvalidRotation(Str)])
+parse_step = |rotation| {
+	(sign, digits) = match rotation {
+		"L${rest}" => (-1, rest)
+		"R${rest}" => (1, rest)
+		_ => return Err(InvalidRotation(rotation))
 	}
-	step = if (rotation.starts_with("L")) -clicks else clicks
-	(dial + step).mod_by(100)
+
+	Ok(sign * (I64.from_str(digits) ? |_| InvalidRotation(rotation)))
 }
 
 # Count how many rotations leave the dial pointing at 0
-count_zeros : Str -> U64
+count_zeros : Str -> Try(U64, [InvalidRotation(Str)])
 count_zeros = |rotations| {
 	var $dial = 50
 	var $zeros = 0
 
 	for rotation in rotations.trim().split_on("\n") {
-		$dial = turn($dial, rotation)
+		$dial = ($dial + parse_step(rotation)?).mod_by(100)
 		if $dial == 0 {
 			$zeros = $zeros + 1
 		}
 	}
 
-	$zeros
+	Ok($zeros)
 }
 
-expect count_zeros(example) == 3
+expect count_zeros(example) == Ok(3)
 
 main! = |_args| {
-	answer = count_zeros(input)
-	echo!("${answer.to_str()}\n")
+	zeros = count_zeros(input)?
+	echo!("${zeros.to_str()}\n")
 	Ok({})
 }
