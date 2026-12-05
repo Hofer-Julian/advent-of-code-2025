@@ -20,11 +20,9 @@ parse_range = |line| {
 # Parse the range section of the database (the ids after the blank line are not needed)
 parse_ranges : Str -> Try(List(IdRange), [InvalidDatabase, InvalidRange(Str)])
 parse_ranges = |database| {
-	{ before, after: _ } = database.trim().split_first("\n\n") ? |_| InvalidDatabase
+	{ before, .. } = database.trim().split_first("\n\n") ? |_| InvalidDatabase
 
-	ranges = before.split_on("\n").map_try(parse_range)?
-
-	Ok(ranges)
+	Ok(before.split_on("\n").map_try(parse_range)?)
 }
 
 # Sort the ranges by their start, then merge each one into the previous range when they overlap

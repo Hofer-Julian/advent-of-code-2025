@@ -77,7 +77,7 @@ largest_circuits_product = |text, connections| {
 		$sizes = $sizes.update(circuit, |size| size + 1)?
 	}
 
-	Ok($sizes.sort_reversed().take_first(3).iter().fold(1, |product, size| product * size))
+	Ok($sizes.sort_reversed().take_first(3).fold(1, |product, size| product * size))
 }
 
 expect largest_circuits_product(example, 10) == Ok(40)

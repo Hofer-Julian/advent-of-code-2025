@@ -3,7 +3,7 @@ import "input.txt" as input : Str
 
 # Split the manifold diagram into rows of bytes ('.', 'S' or '^')
 parse_rows : Str -> List(List(U8))
-parse_rows = |manifold| manifold.trim().split_on("\n").map(|line| line.to_utf8())
+parse_rows = |manifold| manifold.trim().split_on("\n").map(Str.to_utf8)
 
 # Find the column where the particle enters the manifold
 start_column : List(List(U8)) -> Try(U64, [MissingStart])
@@ -14,14 +14,10 @@ start_column = |rows| {
 
 # Record that `count` more timelines pass through `column`
 add_timelines : Dict(U64, U64), U64, U64 -> Dict(U64, U64)
-add_timelines = |timelines, column, count|
-	timelines.update(
-		column,
-		|existing| match existing {
-			Ok(previous) => Ok(previous + count)
-			Err(Missing) => Ok(count)
-		},
-	)
+add_timelines = |timelines, column, count| {
+	previous = timelines.get(column) ?? 0
+	timelines.insert(column, previous + count)
+}
 
 # Carry the number of timelines per column down the manifold, row by row.
 # Each splitter sends every timeline that reaches it both left and right,

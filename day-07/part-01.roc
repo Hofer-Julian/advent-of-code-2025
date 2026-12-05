@@ -3,7 +3,7 @@ import "input.txt" as input : Str
 
 # Split the manifold diagram into rows of bytes ('.', 'S' or '^')
 parse_rows : Str -> List(List(U8))
-parse_rows = |manifold| manifold.trim().split_on("\n").map(|line| line.to_utf8())
+parse_rows = |manifold| manifold.trim().split_on("\n").map(Str.to_utf8)
 
 # Find the column where the beam enters the manifold
 start_column : List(List(U8)) -> Try(U64, [MissingStart])
