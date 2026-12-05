@@ -8,6 +8,7 @@ or
 ```
 pixi run nu DAY PART
 ```
+
 ## Roc
 
 The `.roc` solutions need [Roc 0.1.0](https://github.com/roc-lang/roc/releases/tag/0.1.0) on your `PATH`.
