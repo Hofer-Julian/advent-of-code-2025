@@ -9,6 +9,10 @@ Machine : { goal : U64, buttons : List(U64) }
 bit : U64 -> U64
 bit = |light| U64.pow(2, light)
 
+# The mask with all the given lights switched on
+mask_of : List(U64) -> U64
+mask_of = |lights| lights.fold(0, |mask, light| mask.bitwise_or(bit(light)))
+
 # Parse a light diagram like ".##." into the mask of lights that must be on
 parse_goal : Str -> U64
 parse_goal = |diagram| {
@@ -22,15 +26,13 @@ parse_goal = |diagram| {
 	)
 }
 
-# Parse a button wiring like "1,3" into the mask of lights it toggles
-parse_button : Str, Str -> Try(U64, [InvalidMachine(Str)])
-parse_button = |wiring, line| {
-	var $mask = 0
-	for light in wiring.split_on(",") {
-		index = U64.from_str(light) ? |_| InvalidMachine(line)
-		$mask = $mask.bitwise_or(bit(index))
-	}
-	Ok($mask)
+# Parse comma-separated numbers like "1,3"
+parse_numbers : Str, Str -> Try(List(U64), [InvalidMachine(Str)])
+parse_numbers = |numbers, line| {
+	numbers
+		.split_on(",")
+		.map_try(|number| U64.from_str(number))
+		.map_err(|_| InvalidMachine(line))
 }
 
 # Parse a line like "[.##.] (3) (1,3) (2) {3,5,4,7}"; the joltages are not needed here
@@ -44,7 +46,7 @@ parse_machine = |line| {
 			}
 			buttons = wirings.map_try(
 				|wiring| match wiring {
-					"(${lights})" => parse_button(lights, line)
+					"(${lights})" => parse_numbers(lights, line).map_ok(mask_of)
 					_ => Err(InvalidMachine(line))
 				},
 			)?

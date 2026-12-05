@@ -83,10 +83,17 @@ combos_by_parity = |{ buttons, joltages }| {
 	)
 }
 
-# Every button is pressed some number of times, which is its parity (0 or 1) plus an
-# even number. So reaching `target` means first pressing a subset of buttons once each
-# so that every counter's parity matches, and then the remaining amounts are all even:
-# whatever presses reach half of them, done twice, finish the job.
+# Instead of an integer linear programming solver, this halves the problem repeatedly.
+#
+# Say the best solution presses each button some number of times. Every such count is
+# its parity (0 or 1) plus an even number, so the solution splits into two parts:
+#   - a combo: the buttons with an odd count, each pressed once, and
+#   - the remaining presses, which come in pairs.
+# The paired presses add an even amount to every counter, so the combo on its own must
+# already make every counter's parity match the target. After the combo, what is left
+# (target - added) is even everywhere, and the paired presses are just a solution for
+# half of that, done twice. So we try every combo with the target's parity that does
+# not overshoot it, and recurse on the halved remainder:
 #
 #     fewest(target) = min over matching combos of presses + 2 * fewest((target - added) / 2)
 #

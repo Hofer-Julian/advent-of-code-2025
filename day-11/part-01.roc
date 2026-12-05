@@ -33,16 +33,16 @@ count_paths = |graph, device, goal, cache| {
 	match cache.get(device) {
 		Ok(known) => (known, cache)
 		Err(KeyNotFound) => {
-			outputs = graph.get(device) ?? []
-			(total, filled_cache) = outputs.fold(
-				(0, cache),
-				|(sum, current_cache), output| {
-					(paths, next_cache) = count_paths(graph, output, goal, current_cache)
-					(sum + paths, next_cache)
-				},
-			)
+			var $cache = cache
+			var $total = 0
 
-			(total, filled_cache.insert(device, total))
+			for output in graph.get(device) ?? [] {
+				(paths, next_cache) = count_paths(graph, output, goal, $cache)
+				$cache = next_cache
+				$total = $total + paths
+			}
+
+			($total, $cache.insert(device, $total))
 		}
 	}
 }

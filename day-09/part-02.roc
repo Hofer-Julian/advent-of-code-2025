@@ -83,8 +83,11 @@ largest_rectangle_inside = |text| {
 	}
 
 	# Check the biggest rectangles first: the first one that fits is the answer
-	largest = $rectangles.sort_by_reversed(area).find_first(|rectangle| fits_inside(rectangle, edges))
-	largest.map_ok(area).map_err(|_| NoRectangleFits)
+	$rectangles
+		.sort_by_reversed(area)
+		.find_first(|rectangle| fits_inside(rectangle, edges))
+		.map_ok(area)
+		.map_err(|_| NoRectangleFits)
 }
 
 expect largest_rectangle_inside(example) == Ok(24)
