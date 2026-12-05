@@ -23,5 +23,3 @@ and check them against the examples with:
 ```
 roc test day-01/part-01.roc
 ```
-
-Some solutions use the vendored [`roc-ascii`](vendor/roc-ascii) package.
