@@ -20,7 +20,8 @@ count_zeros = |rotations| {
 	var $zeros = 0
 
 	for rotation in rotations.trim().split_on("\n") {
-		$dial = ($dial + parse_step(rotation)?).mod_by(100)
+		step = parse_step(rotation)?
+		$dial = ($dial + step).mod_by(100)
 		if $dial == 0 {
 			$zeros = $zeros + 1
 		}

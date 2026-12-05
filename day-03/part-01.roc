@@ -21,14 +21,11 @@ parse_bank = |bank| {
 max_joltage : List(U64), U64 -> Try(U64, [BankTooShort(List(U64))])
 max_joltage = |batteries, count| {
 	var $remaining = batteries
-	var $left_to_pick = count
 	var $joltage = 0
 
-	while $left_to_pick > 0 {
-		$left_to_pick = $left_to_pick - 1
-
-		# Keep `$left_to_pick` batteries in reserve for the later positions
-		candidates = $remaining.drop_last($left_to_pick)
+	# Pick one battery per position, keeping `reserve` batteries back for the positions after it
+	for reserve in (0..<count).iter_rev() {
+		candidates = $remaining.drop_last(reserve)
 		best = candidates.max() ? |_| BankTooShort(batteries)
 		position = candidates.find_first_index(|battery| battery == best) ? |_| BankTooShort(batteries)
 

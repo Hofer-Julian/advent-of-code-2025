@@ -58,8 +58,8 @@ sum_invalid_ids = |ranges| {
 	var $total = 0
 
 	for range in ranges.trim().split_on(",") {
-		ids = repeated_ids_in(parse_range(range)?)
-		$total = $total + ids.fold(0, |sum, id| sum + id)
+		bounds = parse_range(range)?
+		$total = $total + repeated_ids_in(bounds).iter().sum()
 	}
 
 	Ok($total)
